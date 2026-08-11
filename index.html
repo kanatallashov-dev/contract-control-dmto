@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Контроль договоров</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">КД</div>
+          <div>
+            <h1>Контроль договоров</h1>
+            <p>ДМТО</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Основная навигация">
+          <button class="nav-item active" data-view="dashboard">Главный экран</button>
+          <button class="nav-item" data-view="registry">Реестр договоров</button>
+          <button class="nav-item" data-view="notifications">Оповещения</button>
+          <button class="nav-item admin-only" data-view="calendar">Производственный календарь</button>
+          <button class="nav-item admin-only" data-view="settings">Настройки</button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <label>
+            Роль
+            <select id="roleSelect"></select>
+          </label>
+          <label>
+            Пользователь
+            <select id="userSelect"></select>
+          </label>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="currentRoleLabel"></p>
+            <h2 id="viewTitle">Главный экран</h2>
+          </div>
+          <div class="topbar-actions">
+            <span id="todayLabel"></span>
+            <button class="secondary-button" id="resetDemoButton" type="button" title="Вернуть исходные демонстрационные данные">
+              Сброс демо
+            </button>
+          </div>
+        </header>
+
+        <section id="dashboardView" class="view active-view">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="section-head">
+            <div>
+              <h3>Договоры, требующие внимания</h3>
+              <p>Список пересчитывается при открытии страницы и после изменений календаря или порога.</p>
+            </div>
+            <button class="primary-button" data-open-view="registry" type="button">Открыть реестр</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>№ договора</th>
+                  <th>Поставщик</th>
+                  <th>Ответственный</th>
+                  <th>Окончание</th>
+                  <th>Раб. дней</th>
+                  <th>Статус</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
+              <tbody id="attentionTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="registryView" class="view">
+          <div class="filters">
+            <label>
+              Поиск
+              <input id="searchInput" type="search" placeholder="Номер или поставщик" />
+            </label>
+            <label>
+              Статус
+              <select id="statusFilter">
+                <option value="all">Все статусы</option>
+                <option value="active">Действует</option>
+                <option value="attention">Требует внимания</option>
+                <option value="overdue">Просрочен</option>
+              </select>
+            </label>
+            <label>
+              Ответственный
+              <select id="employeeFilter"></select>
+            </label>
+          </div>
+
+          <details class="form-panel" open>
+            <summary>Добавить договор</summary>
+            <form id="contractForm" class="contract-form">
+              <label>
+                Номер договора
+                <input name="number" required placeholder="ДМТО-2026/018" />
+              </label>
+              <label>
+                Поставщик
+                <input name="supplier" required placeholder="ТОО Поставщик" />
+              </label>
+              <label>
+                Ответственный
+                <select name="responsibleId" id="contractResponsibleSelect" required></select>
+              </label>
+              <label>
+                Дата начала
+                <input name="startDate" type="date" required />
+              </label>
+              <label>
+                Дата окончания
+                <input name="endDate" type="date" required />
+              </label>
+              <label class="wide-field">
+                Планируемое действие
+                <input name="plannedAction" required placeholder="Продлить, провести закуп, закрыть договор" />
+              </label>
+              <button class="primary-button" type="submit">Добавить</button>
+            </form>
+          </details>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>№ договора</th>
+                  <th>Поставщик</th>
+                  <th>Ответственный</th>
+                  <th>Начало</th>
+                  <th>Окончание</th>
+                  <th>Раб. дней</th>
+                  <th>Статус</th>
+                  <th>Планируемое действие</th>
+                </tr>
+              </thead>
+              <tbody id="registryTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="notificationsView" class="view">
+          <div class="section-head">
+            <div>
+              <h3>Оповещения</h3>
+              <p>В MVP уведомления показываются внутри интерфейса.</p>
+            </div>
+            <button class="secondary-button" id="markAllReadButton" type="button">Отметить прочитанными</button>
+          </div>
+          <div id="notificationsList" class="notification-list"></div>
+        </section>
+
+        <section id="calendarView" class="view">
+          <div class="section-head">
+            <div>
+              <h3>Производственный календарь Казахстана</h3>
+              <p>Администратор управляет нерабочими днями и переносами.</p>
+            </div>
+          </div>
+
+          <form id="calendarForm" class="calendar-form">
+            <input type="hidden" name="id" />
+            <label>
+              Дата
+              <input name="date" type="date" required />
+            </label>
+            <label>
+              Событие
+              <input name="name" required placeholder="День Республики" />
+            </label>
+            <label>
+              Тип дня
+              <select name="type">
+                <option value="holiday">Праздник</option>
+                <option value="transfer">Перенос выходного</option>
+                <option value="day_off">Нерабочий день</option>
+                <option value="working_day">Рабочий день</option>
+              </select>
+            </label>
+            <button class="primary-button" type="submit">Сохранить</button>
+            <button class="secondary-button" id="cancelCalendarEditButton" type="button">Очистить</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Год</th>
+                  <th>Событие</th>
+                  <th>Тип</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="calendarTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="settingsView" class="view">
+          <div class="settings-panel">
+            <h3>Настройки контроля</h3>
+            <form id="settingsForm">
+              <label>
+                Порог постановки на контроль, рабочих дней
+                <input id="thresholdInput" name="threshold" type="number" min="1" max="365" required />
+              </label>
+              <button class="primary-button" type="submit">Применить</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
